@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2 2026 Scorecard</title>
+<style>
+  html, body{ background: #EEEFE6; }
+  :root{
+    --bg: #EEEFE6;
+    --surface: #FBFBF6;
+    --surface-2: #E4E5D9;
+    --ink: #22261E;
+    --ink-dim: #6C7062;
+    --accent: #C17D2E;
+    --accent-ink: #5A3C15;
+    --good: #4C7A5E;
+    --good-bg: #E1EBE3;
+    --line: #D7D8CB;
+    --radius: 8px;
+  }
+  *{ box-sizing: border-box; }
+  body{ margin:0; }
+  .wrap{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100%;
+    padding: 28px 20px 60px;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .wrap{ scroll-behavior: auto; }
+    *{ transition: none !important; }
+  }
+  .display{
+    font-family: "Archivo Narrow", "Roboto Condensed", "Arial Narrow", sans-serif;
+    font-stretch: condensed;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mono{
+    font-family: "Cascadia Mono", "SF Mono", Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- hero ---- */
+  .hero{
+    max-width: 760px;
+    margin: 0 auto 8px;
+  }
+  .eyebrow{
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--ink-dim);
+    font-weight: 700;
+  }
+  .hero h1{
+    margin: 0 0 20px;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    text-wrap: balance;
+    letter-spacing: 0.01em;
+  }
+  .hero-stat{
+    display:flex;
+    align-items: flex-end;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    flex-wrap: wrap;
+  }
+  .hero-number{
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .hero-number span:first-child{
+    font-size: 56px;
+    font-weight: 800;
+  }
+  .hero-of{
+    font-size: 20px;
+    color: var(--ink-dim);
+    margin-left: 2px;
+  }
+  .hero-meta{
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .bar{
+    height: 8px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .bar-fill{
+    height: 100%;
+    background: var(--accent);
+    border-radius: 5px;
+    transition: width .35s ease;
+  }
+  .hero-caption{
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+
+  /* ---- jump nav ---- */
+  .jump{
+    max-width: 760px;
+    margin: 18px auto 30px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .jump a{
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent-ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .jump a:hover{ border-color: var(--accent); }
+
+  /* ---- sections ---- */
+  main{ max-width: 760px; margin: 0 auto; }
+  .cat{ margin-bottom: 34px; scroll-margin-top: 16px; }
+  .cat-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+  }
+  .cat-head h2{
+    font-size: 15px;
+    margin: 0;
+  }
+  .cat-count{
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  /* ---- card ---- */
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.done{ border-left-color: var(--good); }
+  .card-top{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-label{
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .chip{
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  .chip-done{
+    background: var(--good-bg);
+    color: var(--good);
+  }
+  .card-figure{
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .card-figure .of{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+  .card-actions{
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  button, .btn{
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  button:hover, .btn:hover{ border-color: var(--accent); }
+  button:focus-visible, .btn:focus-visible, input:focus-visible, a:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:disabled{ opacity: .4; cursor: not-allowed; }
+  .btn-primary{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover{ filter: brightness(1.05); }
+  input[type="number"], input[type="text"]{
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .amount-form{ display:flex; gap:6px; flex-wrap: wrap; }
+  .amount-form input{ flex: 1 1 110px; min-width: 90px; }
+  .undo-link{
+    background: none;
+    border: none;
+    color: var(--ink-dim);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    padding: 0;
+  }
+  .name-list{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .name-list li{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border-radius: 5px;
+    padding: 4px 8px;
+  }
+  .list-date{ color: var(--ink-dim); font-size: 11px; margin-left: auto; }
+  .list-remove{
+    background: none;
+    border: none;
+    padding: 0 2px;
+    color: var(--ink-dim);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .list-remove:hover{ color: #8a3b2c; }
+  .card-wide{ grid-column: 1 / -1; }
+  .shots-form input{ flex: 1 1 90px; min-width: 80px; }
+  .loc-row{ display: flex; gap: 4px; }
+  .loc-btn.on{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .shots-split{ margin: 0; font-size: 12px; color: var(--ink-dim); }
+  .spark{
+    width: 100%;
+    height: 36px;
+    display: block;
+    background: var(--surface-2);
+    border-radius: 5px;
+  }
+  .spark-caption{ margin: -4px 0 0; font-size: 11px; color: var(--ink-dim); }
+  details.log{ font-size: 12px; color: var(--ink-dim); }
+  details.log summary{ cursor: pointer; font-weight: 600; }
+  details.log ul{ margin: 6px 0 0; padding-left: 16px; }
+  details.log li{ margin-bottom: 2px; }
+
+  .months-row{ display: flex; gap: 6px; flex-wrap: wrap; }
+  .m-chip{
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-dim);
+  }
+  .m-chip.on{
+    background: var(--good-bg);
+    color: var(--good);
+    border-color: var(--good);
+  }
+  .m-pair{ display:flex; flex-direction:column; gap:3px; align-items:center; }
+  .m-pair-label{ font-size: 10px; color: var(--ink-dim); }
+  .streak-caption{ font-size: 12px; color: var(--ink-dim); }
+
+  .weight-row{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .weight-delta{ font-size: 12px; color: var(--ink-dim); }
+
+  /* ---- footer ---- */
+  .foot{
+    max-width: 760px;
+    margin: 30px auto 0;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .foot-note{ font-size: 12px; color: var(--ink-dim); margin: 0; }
+  .foot-note a{ color: var(--accent-ink); }
+  .sync{
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sync-form{ flex: 1 1 100%; }
+  .sync-form input{ flex: 1 1 220px; }
+  .sync-status{ font-weight: 600; }
+  .sync-err{ color: #8a3b2c; }
+  .foot-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-ghost{ background: var(--surface); }
+  .btn-danger{ color: #8a3b2c; }
+  .file-btn{ display:inline-flex; align-items:center; }
+  .confirm-row{ display:flex; gap:6px; align-items:center; }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow display">Jul – Dec 2026</p>
+    <h1>Second-Half Scorecard</h1>
+    <div class="hero-stat">
+      <div class="hero-number mono">
+        <span id="heroCount">0</span><span class="hero-of" id="heroTotal">/21</span>
+      </div>
+      <div class="hero-meta">
+        <div class="bar"><div class="bar-fill" id="heroBarFill" style="width:0%"></div></div>
+        <p class="hero-caption" id="heroCaption">Loading…</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="jump" id="jumpNav"></nav>
+
+  <main id="sections"></main>
+
+  <footer class="foot">
+    <div class="sync" id="syncBox"></div>
+    <p class="foot-note" id="footNote">Progress is saved in this browser only (localStorage) — set up sync or export a backup before switching devices.</p>
+    <div class="foot-actions" id="footActions">
+      <button id="exportBtn" class="btn btn-ghost">Export backup</button>
+      <label class="btn btn-ghost file-btn">Import backup<input type="file" id="importInput" accept="application/json" hidden></label>
+      <button id="resetBtn" class="btn btn-ghost btn-danger">Reset all</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "h2-2026-scorecard-v1";
+  var MONTHS = ["2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
+  var MONTH_LABEL = {"2026-07":"Jul","2026-08":"Aug","2026-09":"Sep","2026-10":"Oct","2026-11":"Nov","2026-12":"Dec"};
+
+  var SECTION_ORDER = ["Basketball","Miscellaneous","Fitness & Health","Home","Relationship","Golf"];
+
+  var GOALS = [
+    {id:"bball-games", section:"Basketball", type:"counter", label:"Games played", target:20, unit:"games", bulk:false},
+    {id:"bball-points", section:"Basketball", type:"counter", label:"Points scored across those games", target:200, unit:"pts", bulk:true, placeholder:"pts this game"},
+    {id:"bball-ft", section:"Basketball", type:"shots", label:"Free throws made in the park", target:1000, unit:"makes"},
+
+    {id:"misc-movies", section:"Miscellaneous", type:"counter", label:"Movie theater visits", target:4, unit:"visits", bulk:false},
+    {id:"misc-networking", section:"Miscellaneous", type:"counter", label:"Networking events / coffees or drinks", target:5, unit:"events", bulk:false},
+    {id:"misc-biz", section:"Miscellaneous", type:"counter", label:"New business meetings set up", target:2, unit:"meetings", bulk:false},
+    {id:"misc-interview", section:"Miscellaneous", type:"milestone", label:"Reach second-round interviews"},
+    {id:"misc-hire", section:"Miscellaneous", type:"milestone", label:"Add a new hire to the team"},
+
+    {id:"fit-5k", section:"Fitness & Health", type:"milestone", label:"Run a 5K"},
+    {id:"fit-whoop", section:"Fitness & Health", type:"streak", label:"10 straight months hitting 10+ strain every day (Whoop)", targetMonths:10},
+    {id:"fit-weight", section:"Fitness & Health", type:"weight", label:"Weigh under 220 lbs by Christmas", target:220},
+
+    {id:"home-restaurants", section:"Home", type:"list", label:"New restaurants tried", target:10, unit:"restaurants", placeholder:"Restaurant name"},
+    {id:"home-dinners", section:"Home", type:"counter", label:"Dinner parties hosted", target:4, unit:"parties", bulk:false},
+    {id:"home-lunches", section:"Home", type:"percent", label:"Lunches brought to work", targetPct:60},
+
+    {id:"rel-datenights", section:"Relationship", type:"monthly2", label:"Date nights with Cori — 1 in, 1 out / month"},
+    {id:"rel-flowers", section:"Relationship", type:"monthly", label:"Flowers for Cori, once a month"},
+    {id:"rel-pupa", section:"Relationship", type:"counter", label:"Calls to Pupa", target:4, unit:"calls", bulk:false},
+
+    {id:"golf-birdies", section:"Golf", type:"counter", label:"Birdies made", target:20, unit:"birdies", bulk:false},
+    {id:"golf-under85", section:"Golf", type:"counter", label:"Rounds under 85 (par 70 or better)", target:2, unit:"rounds", bulk:false},
+    {id:"golf-nodoubles", section:"Golf", type:"milestone", label:"One round with no double bogeys"},
+    {id:"golf-courses", section:"Golf", type:"list", label:"New golf courses played", target:4, unit:"courses", placeholder:"Course name"}
+  ];
+
+  var TARGET_COMPLETE = 15;
+
+  function today(){ return new Date().toISOString().slice(0,10); }
+  function displayDate(iso){
+    var parts = iso.split("-").map(Number);
+    var d = new Date(parts[0], parts[1]-1, parts[2]);
+    return d.toLocaleDateString(undefined, {month:"short", day:"numeric"});
+  }
+  function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+  function defaultState(){
+    var st = { counters:{}, milestones:{}, percent:{}, weight:{}, monthly:{}, monthly2:{}, streak:{}, lists:{}, shots:{} };
+    GOALS.forEach(function(g){
+      if(g.type === "counter"){
+        st.counters[g.id] = g.bulk ? {value:0, log:[]} : {value:0};
+      } else if(g.type === "shots"){
+        st.shots[g.id] = {log:[]};
+      } else if(g.type === "list"){
+        st.lists[g.id] = {items:[]};
+      } else if(g.type === "milestone"){
+        st.milestones[g.id] = {done:false, date:null};
+      } else if(g.type === "percent"){
+        st.percent[g.id] = {brought:0, total:0, log:[]};
+      } else if(g.type === "weight"){
+        st.weight[g.id] = {entries:[]};
+      } else if(g.type === "monthly"){
+        var m = {}; MONTHS.forEach(function(k){ m[k] = false; });
+        st.monthly[g.id] = m;
+      } else if(g.type === "monthly2"){
+        var m2 = {}; MONTHS.forEach(function(k){ m2[k] = {in:false, out:false}; });
+        st.monthly2[g.id] = m2;
+      } else if(g.type === "streak"){
+        var done = {}; MONTHS.forEach(function(k){ done[k] = false; });
+        st.streak[g.id] = {months: MONTHS.slice(), done: done};
+      }
+    });
+    return st;
+  }
+
+  function loadState(){
+    var base = defaultState();
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return base;
+      var saved = JSON.parse(raw);
+      Object.keys(base).forEach(function(bucket){
+        if(saved[bucket]){
+          Object.keys(base[bucket]).forEach(function(id){
+            if(saved[bucket][id] !== undefined) base[bucket][id] = saved[bucket][id];
+          });
+        }
+      });
+      // migrate free-throw data saved before makes/attempts sessions existed
+      var oldFt = saved.counters && saved.counters["bball-ft"];
+      if(oldFt && base.shots["bball-ft"] && !base.shots["bball-ft"].log.length){
+        if(oldFt.log && oldFt.log.length){
+          base.shots["bball-ft"].log = oldFt.log.map(function(l){ return {date:l.date, makes:l.amt, attempts:null, loc:null}; });
+        } else if(oldFt.value > 0){
+          base.shots["bball-ft"].log = [{date: today(), makes: oldFt.value, attempts:null, loc:null}];
+        }
+      }
+      return base;
+    }catch(e){
+      return base;
+    }
+  }
+
+  var state = loadState();
+
+  function save(){
+    savedAtSet(new Date().toISOString());
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    schedulePush();
+  }
+
+  // ---- cross-device sync via a private GitHub Gist ----
+  var SYNC_FILE = "h2-2026-goals-data.json";
+  var syncCfg = {
+    token: localStorage.getItem("h2-sync-token") || "",
+    gistId: localStorage.getItem("h2-sync-gist") || ""
+  };
+  var syncUI = { status: "idle", detail: "", open: false, pushTimer: null, lastPull: 0 };
+
+  function savedAtGet(){ return localStorage.getItem("h2-sync-savedAt") || ""; }
+  function savedAtSet(v){ localStorage.setItem("h2-sync-savedAt", v); }
+  function syncOn(){ return !!(syncCfg.token && syncCfg.gistId); }
+  function persistCfg(){
+    localStorage.setItem("h2-sync-token", syncCfg.token);
+    localStorage.setItem("h2-sync-gist", syncCfg.gistId);
+  }
+  function payload(){ return JSON.stringify({savedAt: savedAtGet(), state: state}); }
+
+  function ghFetch(method, path, body){
+    return fetch("https://api.github.com" + path, {
+      method: method,
+      headers: {
+        "Authorization": "Bearer " + syncCfg.token,
+        "Accept": "application/vnd.github+json"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error("GitHub error " + r.status);
+      return r.json();
+    });
+  }
+
+  function syncSetStatus(status, detail){
+    syncUI.status = status;
+    syncUI.detail = detail || "";
+    renderSync();
+  }
+
+  function syncConnect(token){
+    syncCfg.token = token.trim();
+    if(!syncCfg.token) return;
+    syncSetStatus("busy", "Connecting…");
+    ghFetch("GET", "/gists?per_page=100").then(function(gists){
+      var found = null;
+      (gists || []).forEach(function(g){ if(g.files && g.files[SYNC_FILE]) found = g; });
+      if(found){
+        syncCfg.gistId = found.id;
+        persistCfg();
+        return syncPull();
+      }
+      var files = {}; files[SYNC_FILE] = {content: payload()};
+      return ghFetch("POST", "/gists", {
+        description: "H2 2026 Scorecard data (auto-synced)",
+        public: false,
+        files: files
+      }).then(function(g){
+        syncCfg.gistId = g.id;
+        persistCfg();
+      });
+    }).then(function(){
+      syncSetStatus("ok", "Synced");
+      syncPush();
+    }).catch(function(){
+      syncCfg.token = ""; syncCfg.gistId = "";
+      persistCfg();
+      syncUI.open = true;
+      syncSetStatus("error", "Couldn't connect — check that the token is valid and has the \"gist\" scope.");
+    });
+  }
+
+  function syncPush(){
+    if(!syncOn()) return;
+    syncSetStatus("busy", "Saving to GitHub…");
+    var files = {}; files[SYNC_FILE] = {content: payload()};
+    ghFetch("PATCH", "/gists/" + syncCfg.gistId, {files: files}).then(function(){
+      syncSetStatus("ok", "Synced");
+    }).catch(function(){
+      syncSetStatus("error", "Couldn't save to GitHub — your changes are safe in this browser and will retry on the next change.");
+    });
+  }
+
+  function schedulePush(){
+    if(!syncOn()) return;
+    clearTimeout(syncUI.pushTimer);
+    syncUI.pushTimer = setTimeout(syncPush, 1200);
+  }
+
+  function syncPull(){
+    if(!syncOn()) return Promise.resolve();
+    syncUI.lastPull = Date.now();
+    return ghFetch("GET", "/gists/" + syncCfg.gistId).then(function(g){
+      var file = g.files && g.files[SYNC_FILE];
+      if(!file || !file.content) return;
+      var remote;
+      try{ remote = JSON.parse(file.content); }catch(e){ return; }
+      if(!remote || !remote.state) return;
+      if(remote.savedAt && remote.savedAt > savedAtGet()){
+        // adopt the newer remote copy, merged through defaults so shape upgrades still apply
+        var base = defaultState();
+        Object.keys(base).forEach(function(bucket){
+          if(remote.state[bucket]){
+            Object.keys(base[bucket]).forEach(function(id){
+              if(remote.state[bucket][id] !== undefined) base[bucket][id] = remote.state[bucket][id];
+            });
+          }
+        });
+        state = base;
+        savedAtSet(remote.savedAt);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      }
+      syncSetStatus("ok", "Synced");
+    }).catch(function(){
+      syncSetStatus("error", "Couldn't reach GitHub — showing this browser's data.");
+    });
+  }
+
+  function syncDisconnect(){
+    clearTimeout(syncUI.pushTimer);
+    syncCfg.token = ""; syncCfg.gistId = "";
+    persistCfg();
+    syncUI.open = false;
+    syncSetStatus("idle", "");
+  }
+
+  function renderSync(){
+    var box = document.getElementById("syncBox");
+    var note = document.getElementById("footNote");
+    if(!box) return;
+    if(/claude/i.test(location.hostname)){
+      box.innerHTML = '<p class="foot-note">Cross-device sync works on your GitHub Pages site — it isn\'t available inside the Claude artifact.</p>';
+      return;
+    }
+    if(!syncOn()){
+      if(syncUI.open){
+        var err = syncUI.status === "error" ? '<p class="foot-note sync-err">' + esc(syncUI.detail) + '</p>' : '';
+        box.innerHTML = err +
+          '<form class="amount-form sync-form" id="syncForm">' +
+          '<input type="password" placeholder="Paste GitHub token" aria-label="GitHub token" required>' +
+          '<button type="submit" class="btn-primary">Connect</button>' +
+          '<button type="button" data-sync="cancel">Cancel</button>' +
+          '</form>' +
+          '<p class="foot-note">Create the token at <a href="https://github.com/settings/tokens/new?scopes=gist&description=Goals+tracker+sync" target="_blank" rel="noopener">github.com/settings/tokens/new</a> — check only the <strong>gist</strong> scope, set expiration to a year out, generate, and paste it here. Once per browser.</p>';
+      } else {
+        var busy = syncUI.status === "busy";
+        box.innerHTML = busy
+          ? '<span class="foot-note sync-status">' + esc(syncUI.detail || "Connecting…") + '</span>'
+          : '<button class="btn btn-ghost" data-sync="open">Set up cross-device sync</button>';
+      }
+      if(note) note.textContent = "Progress is saved in this browser only (localStorage) — set up sync or export a backup before switching devices.";
+    } else {
+      var txt = syncUI.status === "busy" ? (syncUI.detail || "Working…")
+        : syncUI.status === "error" ? syncUI.detail
+        : "Sync on — private GitHub Gist";
+      box.innerHTML = '<span class="foot-note sync-status' + (syncUI.status === "error" ? ' sync-err' : '') + '">' + esc(txt) + '</span>' +
+        '<button class="btn btn-ghost" data-sync="now">Sync now</button>' +
+        '<button class="btn btn-ghost" data-sync="off">Disconnect</button>';
+      if(note) note.textContent = "This browser syncs to a private GitHub Gist — connect the same token in any other browser and progress follows you.";
+    }
+  }
+
+  function currentStreak(goal){
+    var s = state.streak[goal.id];
+    var count = 0;
+    for(var i=0;i<s.months.length;i++){
+      if(s.done[s.months[i]]) count++;
+      else break;
+    }
+    return count;
+  }
+
+  function shotsTotals(id){
+    var t = {makes:0, att:0, attMakes:0, indoor:{makes:0, att:0}, outdoor:{makes:0, att:0}};
+    state.shots[id].log.forEach(function(s){
+      t.makes += s.makes;
+      if(s.attempts != null){
+        t.att += s.attempts;
+        t.attMakes += s.makes;
+        if(s.loc === "indoor"){ t.indoor.makes += s.makes; t.indoor.att += s.attempts; }
+        else if(s.loc === "outdoor"){ t.outdoor.makes += s.makes; t.outdoor.att += s.attempts; }
+      }
+    });
+    return t;
+  }
+  function pctStr(makes, att){ return att ? Math.round(makes / att * 100) + "%" : "—"; }
+
+  function isComplete(goal){
+    switch(goal.type){
+      case "counter": return state.counters[goal.id].value >= goal.target;
+      case "shots": return shotsTotals(goal.id).makes >= goal.target;
+      case "list": return state.lists[goal.id].items.length >= goal.target;
+      case "milestone": return !!state.milestones[goal.id].done;
+      case "percent": {
+        var p = state.percent[goal.id];
+        return p.total > 0 && (p.brought / p.total * 100) >= goal.targetPct;
+      }
+      case "weight": {
+        var e = state.weight[goal.id].entries;
+        if(!e.length) return false;
+        return e[e.length-1].weight < goal.target;
+      }
+      case "monthly": {
+        var m = state.monthly[goal.id];
+        return MONTHS.every(function(k){ return m[k]; });
+      }
+      case "monthly2": {
+        var m2 = state.monthly2[goal.id];
+        return MONTHS.every(function(k){ return m2[k].in && m2[k].out; });
+      }
+      case "streak": return currentStreak(goal) >= goal.targetMonths;
+    }
+    return false;
+  }
+
+  function renderCounter(goal){
+    var c = state.counters[goal.id];
+    var pct = Math.min(100, (c.value / goal.target) * 100);
+    var done = isComplete(goal);
+    var body = '<div class="card-figure mono">' + c.value.toLocaleString() +
+      ' <span class="of">/ ' + goal.target.toLocaleString() + ' ' + esc(goal.unit) + '</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+
+    if(goal.bulk){
+      body += '<form class="amount-form" data-action="add-amount" data-id="' + goal.id + '">' +
+        '<input type="number" min="1" step="1" placeholder="' + esc(goal.placeholder || "amount") + '" required>' +
+        '<button type="submit" class="btn-primary">Add</button>' +
+        '</form>';
+      if(c.log.length){
+        var last = c.log[c.log.length-1];
+        body += '<button class="undo-link" data-action="undo-amount" data-id="' + goal.id + '">Undo last (+' + last.amt + ' on ' + displayDate(last.date) + ')</button>';
+        var items = c.log.slice(-8).slice().reverse().map(function(l){
+          return '<li>' + displayDate(l.date) + ' — +' + l.amt + '</li>';
+        }).join("");
+        body += '<details class="log"><summary>History (' + c.log.length + ')</summary><ul>' + items + '</ul></details>';
+      }
+    } else {
+      body += '<div class="card-actions">' +
+        '<button data-action="dec" data-id="' + goal.id + '"' + (c.value<=0?' disabled':'') + '>−1</button>' +
+        '<button data-action="inc" data-id="' + goal.id + '" class="btn-primary">+1</button>' +
+        '</div>';
+    }
+    return wrapCard(goal, done, body);
+  }
+
+  function sessionLabel(s){
+    var loc = s.loc === "indoor" ? " · Indoor" : s.loc === "outdoor" ? " · Outdoor" : "";
+    var att = s.attempts != null ? "/" + s.attempts + " (" + pctStr(s.makes, s.attempts) + ")" : " makes";
+    return displayDate(s.date) + " — " + s.makes + att + loc;
+  }
+
+  function sparkline(sessions){
+    var pts = sessions.slice(-20);
+    var w = 100, h = 32, pad = 4;
+    var step = pts.length > 1 ? (w - pad*2) / (pts.length - 1) : 0;
+    var coords = pts.map(function(s, i){
+      var x = pad + i * step;
+      var y = pad + (1 - s.makes / s.attempts) * (h - pad*2);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    });
+    return '<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Free throw percentage by session">' +
+      '<polyline points="' + coords.join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' +
+      '<p class="spark-caption">FT% by session (last ' + pts.length + ')</p>';
+  }
+
+  function renderShots(goal){
+    var log = state.shots[goal.id].log;
+    var t = shotsTotals(goal.id);
+    var pct = Math.min(100, (t.makes / goal.target) * 100);
+    var done = isComplete(goal);
+    var body = '<div class="card-figure mono">' + t.makes.toLocaleString() +
+      ' <span class="of">/ ' + goal.target.toLocaleString() + ' makes' +
+      (t.att ? ' · shooting ' + pctStr(t.attMakes, t.att) : '') + '</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+    if(t.indoor.att || t.outdoor.att){
+      body += '<p class="shots-split mono">Indoor ' + t.indoor.makes + '/' + t.indoor.att + ' (' + pctStr(t.indoor.makes, t.indoor.att) + ')' +
+        ' · Outdoor ' + t.outdoor.makes + '/' + t.outdoor.att + ' (' + pctStr(t.outdoor.makes, t.outdoor.att) + ')</p>';
+    }
+    var withAtt = log.filter(function(s){ return s.attempts; });
+    if(withAtt.length >= 2) body += sparkline(withAtt);
+    body += '<form class="amount-form shots-form" data-action="add-shots" data-id="' + goal.id + '">' +
+      '<input type="number" name="makes" min="0" step="1" placeholder="makes" aria-label="Makes" required>' +
+      '<input type="number" name="attempts" min="1" step="1" placeholder="shots taken" aria-label="Shots taken" required>' +
+      '<div class="loc-row" role="group" aria-label="Location">' +
+      '<button type="button" class="loc-btn" data-action="pick-loc" data-loc="indoor">Indoor</button>' +
+      '<button type="button" class="loc-btn on" data-action="pick-loc" data-loc="outdoor">Outdoor</button>' +
+      '</div>' +
+      '<button type="submit" class="btn-primary">Log session</button>' +
+      '</form>';
+    if(log.length){
+      var last = log[log.length-1];
+      body += '<button class="undo-link" data-action="undo-shots" data-id="' + goal.id + '">Undo last (' + sessionLabel(last) + ')</button>';
+      var items = log.slice(-10).slice().reverse().map(function(s){
+        return '<li>' + sessionLabel(s) + '</li>';
+      }).join("");
+      body += '<details class="log"><summary>Sessions (' + log.length + ')</summary><ul>' + items + '</ul></details>';
+    }
+    return wrapCard(goal, done, body, "card-wide");
+  }
+
+  function renderList(goal){
+    var l = state.lists[goal.id];
+    var pct = Math.min(100, (l.items.length / goal.target) * 100);
+    var done = isComplete(goal);
+    var body = '<div class="card-figure mono">' + l.items.length +
+      ' <span class="of">/ ' + goal.target + ' ' + esc(goal.unit) + '</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '<form class="amount-form" data-action="add-list-item" data-id="' + goal.id + '">' +
+      '<input type="text" maxlength="60" placeholder="' + esc(goal.placeholder || "Name") + '" required>' +
+      '<button type="submit" class="btn-primary">Add</button>' +
+      '</form>';
+    if(l.items.length){
+      var rows = l.items.map(function(item, i){
+        return '<li>' + esc(item.name) + ' <span class="list-date">' + displayDate(item.date) + '</span>' +
+          ' <button class="list-remove" data-action="remove-list-item" data-id="' + goal.id + '" data-index="' + i + '" aria-label="Remove ' + esc(item.name) + '">×</button></li>';
+      }).join("");
+      body += '<ul class="name-list">' + rows + '</ul>';
+    }
+    return wrapCard(goal, done, body);
+  }
+
+  function renderMilestone(goal){
+    var m = state.milestones[goal.id];
+    var done = isComplete(goal);
+    var body = done
+      ? '<p class="streak-caption">Done — ' + displayDate(m.date) + '</p><div class="card-actions"><button data-action="unmilestone" data-id="' + goal.id + '">Undo</button></div>'
+      : '<div class="card-actions"><button data-action="milestone" data-id="' + goal.id + '" class="btn-primary">Mark done</button></div>';
+    return wrapCard(goal, done, body);
+  }
+
+  function renderPercent(goal){
+    var p = state.percent[goal.id];
+    var pct = p.total > 0 ? (p.brought / p.total * 100) : 0;
+    var done = isComplete(goal);
+    var body = '<div class="card-figure mono">' + Math.round(pct) + '<span class="of">% (' + p.brought + '/' + p.total + ') · target ' + goal.targetPct + '%</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:' + Math.min(100,pct) + '%"></div></div>' +
+      '<div class="card-actions">' +
+      '<button data-action="lunch-brought" data-id="' + goal.id + '" class="btn-primary">Brought lunch</button>' +
+      '<button data-action="lunch-bought" data-id="' + goal.id + '">Bought lunch</button>';
+    if(p.log.length){
+      body += '<button class="undo-link" data-action="lunch-undo" data-id="' + goal.id + '">Undo last</button>';
+    }
+    body += '</div>';
+    return wrapCard(goal, done, body);
+  }
+
+  function renderWeight(goal){
+    var w = state.weight[goal.id];
+    var done = isComplete(goal);
+    var latest = w.entries.length ? w.entries[w.entries.length-1] : null;
+    var body = latest
+      ? '<div class="card-figure mono">' + latest.weight + '<span class="of">lbs · logged ' + displayDate(latest.date) + '</span></div>' +
+        '<p class="weight-delta">' + (done ? 'Under ' + goal.target + ' — goal hit' : (latest.weight - goal.target).toFixed(1) + ' lbs to go') + '</p>'
+      : '<p class="weight-delta">No weigh-ins logged yet.</p>';
+    body += '<form class="amount-form" data-action="log-weight" data-id="' + goal.id + '">' +
+      '<input type="number" min="0" step="0.1" placeholder="lbs" required>' +
+      '<button type="submit" class="btn-primary">Log weigh-in</button>' +
+      '</form>';
+    if(w.entries.length){
+      var items = w.entries.slice(-8).slice().reverse().map(function(e){
+        return '<li>' + displayDate(e.date) + ' — ' + e.weight + ' lbs</li>';
+      }).join("");
+      body += '<details class="log"><summary>History (' + w.entries.length + ')</summary><ul>' + items + '</ul></details>';
+    }
+    return wrapCard(goal, done, body);
+  }
+
+  function renderMonthly(goal){
+    var m = state.monthly[goal.id];
+    var done = isComplete(goal);
+    var chips = MONTHS.map(function(k){
+      return '<button class="m-chip' + (m[k] ? ' on' : '') + '" data-action="toggle-monthly" data-id="' + goal.id + '" data-month="' + k + '">' + MONTH_LABEL[k] + '</button>';
+    }).join("");
+    var body = '<div class="months-row">' + chips + '</div>';
+    return wrapCard(goal, done, body);
+  }
+
+  function renderMonthly2(goal){
+    var m = state.monthly2[goal.id];
+    var done = isComplete(goal);
+    var chips = MONTHS.map(function(k){
+      var v = m[k];
+      return '<div class="m-pair">' +
+        '<div class="m-pair-label">' + MONTH_LABEL[k] + '</div>' +
+        '<button class="m-chip' + (v.in ? ' on' : '') + '" data-action="toggle-monthly2" data-id="' + goal.id + '" data-month="' + k + '" data-sub="in" title="Date night in">In</button>' +
+        '<button class="m-chip' + (v.out ? ' on' : '') + '" data-action="toggle-monthly2" data-id="' + goal.id + '" data-month="' + k + '" data-sub="out" title="Date night out">Out</button>' +
+        '</div>';
+    }).join("");
+    var body = '<div class="months-row">' + chips + '</div>';
+    return wrapCard(goal, done, body);
+  }
+
+  function renderStreak(goal){
+    var s = state.streak[goal.id];
+    var done = isComplete(goal);
+    var streak = currentStreak(goal);
+    var chips = s.months.map(function(k){
+      return '<button class="m-chip' + (s.done[k] ? ' on' : '') + '" data-action="toggle-streak" data-id="' + goal.id + '" data-month="' + k + '">' + (MONTH_LABEL[k] || k) + '</button>';
+    }).join("");
+    var body = '<div class="months-row">' + chips +
+      '<button data-action="add-streak-month" data-id="' + goal.id + '">+ Add month</button></div>' +
+      '<p class="streak-caption">Current streak: ' + streak + ' / ' + goal.targetMonths + ' months</p>';
+    return wrapCard(goal, done, body);
+  }
+
+  function wrapCard(goal, done, bodyHtml, extraClass){
+    return '<div class="card' + (done ? ' done' : '') + (extraClass ? ' ' + extraClass : '') + '">' +
+      '<div class="card-top"><div class="card-label">' + esc(goal.label) + '</div>' +
+      '<span class="chip' + (done ? ' chip-done' : '') + '">' + (done ? 'Done' : 'In progress') + '</span></div>' +
+      bodyHtml + '</div>';
+  }
+
+  function renderGoal(goal){
+    switch(goal.type){
+      case "counter": return renderCounter(goal);
+      case "shots": return renderShots(goal);
+      case "list": return renderList(goal);
+      case "milestone": return renderMilestone(goal);
+      case "percent": return renderPercent(goal);
+      case "weight": return renderWeight(goal);
+      case "monthly": return renderMonthly(goal);
+      case "monthly2": return renderMonthly2(goal);
+      case "streak": return renderStreak(goal);
+    }
+    return "";
+  }
+
+  function render(){
+    var completed = GOALS.filter(isComplete).length;
+    document.getElementById("heroCount").textContent = completed;
+    document.getElementById("heroTotal").textContent = "/" + GOALS.length;
+    document.getElementById("heroBarFill").style.width = Math.min(100, completed / TARGET_COMPLETE * 100) + "%";
+    document.getElementById("heroCaption").textContent = completed >= TARGET_COMPLETE
+      ? completed + " of " + TARGET_COMPLETE + " needed — goal met, " + (completed - TARGET_COMPLETE) + " bonus"
+      : completed + " of " + TARGET_COMPLETE + " needed — " + (TARGET_COMPLETE - completed) + " to go";
+
+    var jump = SECTION_ORDER.map(function(sec){
+      return '<a href="#cat-' + slug(sec) + '">' + esc(sec) + '</a>';
+    }).join("");
+    document.getElementById("jumpNav").innerHTML = jump;
+
+    var sectionsHtml = SECTION_ORDER.map(function(sec){
+      var goals = GOALS.filter(function(g){ return g.section === sec; });
+      var doneCount = goals.filter(isComplete).length;
+      var cards = goals.map(renderGoal).join("");
+      return '<section class="cat" id="cat-' + slug(sec) + '">' +
+        '<div class="cat-head"><h2 class="display">' + esc(sec) + '</h2>' +
+        '<span class="cat-count mono">' + doneCount + '/' + goals.length + '</span></div>' +
+        '<div class="grid">' + cards + '</div></section>';
+    }).join("");
+    document.getElementById("sections").innerHTML = sectionsHtml;
+  }
+
+  function findGoal(id){ return GOALS.filter(function(g){ return g.id === id; })[0]; }
+
+  document.getElementById("sections").addEventListener("click", function(ev){
+    var el = ev.target.closest("[data-action]");
+    if(!el) return;
+    var action = el.getAttribute("data-action");
+    var id = el.getAttribute("data-id");
+
+    if(action === "inc"){
+      state.counters[id].value += 1;
+    } else if(action === "dec"){
+      state.counters[id].value = Math.max(0, state.counters[id].value - 1);
+    } else if(action === "undo-amount"){
+      var log = state.counters[id].log;
+      var last = log.pop();
+      if(last) state.counters[id].value = Math.max(0, state.counters[id].value - last.amt);
+    } else if(action === "milestone"){
+      state.milestones[id] = {done:true, date: today()};
+    } else if(action === "unmilestone"){
+      state.milestones[id] = {done:false, date:null};
+    } else if(action === "lunch-brought"){
+      state.percent[id].brought += 1;
+      state.percent[id].total += 1;
+      state.percent[id].log.push({type:"brought", date: today()});
+    } else if(action === "lunch-bought"){
+      state.percent[id].total += 1;
+      state.percent[id].log.push({type:"bought", date: today()});
+    } else if(action === "lunch-undo"){
+      var llog = state.percent[id].log;
+      var lastEntry = llog.pop();
+      if(lastEntry){
+        state.percent[id].total = Math.max(0, state.percent[id].total - 1);
+        if(lastEntry.type === "brought") state.percent[id].brought = Math.max(0, state.percent[id].brought - 1);
+      }
+    } else if(action === "toggle-monthly"){
+      var month = el.getAttribute("data-month");
+      state.monthly[id][month] = !state.monthly[id][month];
+    } else if(action === "toggle-monthly2"){
+      var month2 = el.getAttribute("data-month");
+      var sub = el.getAttribute("data-sub");
+      state.monthly2[id][month2][sub] = !state.monthly2[id][month2][sub];
+    } else if(action === "toggle-streak"){
+      var month3 = el.getAttribute("data-month");
+      state.streak[id].done[month3] = !state.streak[id].done[month3];
+    } else if(action === "pick-loc"){
+      var locRow = el.closest(".loc-row");
+      Array.prototype.forEach.call(locRow.querySelectorAll(".loc-btn"), function(b){ b.classList.remove("on"); });
+      el.classList.add("on");
+      return; // form-local UI state; nothing to save until the session is logged
+    } else if(action === "undo-shots"){
+      state.shots[id].log.pop();
+    } else if(action === "remove-list-item"){
+      var idx = parseInt(el.getAttribute("data-index"), 10);
+      state.lists[id].items.splice(idx, 1);
+    } else if(action === "add-streak-month"){
+      var s = state.streak[id];
+      var lastKey = s.months[s.months.length-1];
+      var parts = lastKey.split("-").map(Number);
+      var y = parts[0], mo = parts[1];
+      mo += 1;
+      if(mo > 12){ mo = 1; y += 1; }
+      var nextKey = y + "-" + (mo < 10 ? "0"+mo : mo);
+      if(s.months.indexOf(nextKey) === -1){
+        s.months.push(nextKey);
+        s.done[nextKey] = false;
+        if(!MONTH_LABEL[nextKey]){
+          var names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+          MONTH_LABEL[nextKey] = names[mo-1];
+        }
+      }
+    } else {
+      return;
+    }
+    save();
+    render();
+  });
+
+  document.getElementById("sections").addEventListener("submit", function(ev){
+    var form = ev.target.closest("[data-action]");
+    if(!form) return;
+    ev.preventDefault();
+    var action = form.getAttribute("data-action");
+    var id = form.getAttribute("data-id");
+    var input = form.querySelector("input");
+
+    if(action === "add-shots"){
+      var makesEl = form.querySelector('input[name="makes"]');
+      var attEl = form.querySelector('input[name="attempts"]');
+      var makes = Math.round(parseFloat(makesEl.value));
+      var atts = Math.round(parseFloat(attEl.value));
+      if(isNaN(makes) || isNaN(atts) || makes < 0 || atts < 1) return;
+      if(makes > atts){
+        attEl.setCustomValidity("Shots taken can't be fewer than makes.");
+        attEl.reportValidity();
+        attEl.setCustomValidity("");
+        return;
+      }
+      var locBtn = form.querySelector(".loc-btn.on");
+      state.shots[id].log.push({date: today(), makes: makes, attempts: atts, loc: locBtn ? locBtn.getAttribute("data-loc") : null});
+      save();
+      render();
+      return;
+    }
+
+    if(action === "add-list-item"){
+      var name = input.value.trim();
+      if(!name) return;
+      state.lists[id].items.push({name: name, date: today()});
+      input.value = "";
+      save();
+      render();
+      return;
+    }
+
+    var val = parseFloat(input.value);
+    if(isNaN(val)) return;
+
+    if(action === "add-amount"){
+      var amt = Math.round(val);
+      if(amt <= 0) return;
+      state.counters[id].value += amt;
+      state.counters[id].log.push({amt: amt, date: today()});
+    } else if(action === "log-weight"){
+      state.weight[id].entries.push({weight: val, date: today()});
+    }
+    input.value = "";
+    save();
+    render();
+  });
+
+  // ---- footer actions ----
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var blob = JSON.stringify(state, null, 2);
+    var a = document.createElement("a");
+    a.href = "data:application/json;charset=utf-8," + encodeURIComponent(blob);
+    a.download = "h2-2026-goals-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  document.getElementById("importInput").addEventListener("change", function(ev){
+    var file = ev.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(reader.result);
+        var base = defaultState();
+        Object.keys(base).forEach(function(bucket){
+          if(parsed[bucket]) Object.assign(base[bucket], parsed[bucket]);
+        });
+        state = base;
+        save();
+        render();
+      }catch(e){
+        window.alert("That file couldn't be read as a backup.");
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    var actions = document.getElementById("footActions");
+    if(document.getElementById("confirmReset")) return;
+    var row = document.createElement("span");
+    row.className = "confirm-row";
+    row.id = "confirmReset";
+    row.innerHTML = '<span class="foot-note">Erase all progress?</span>' +
+      '<button class="btn-danger" id="confirmYes">Yes, reset</button>' +
+      '<button id="confirmNo">Cancel</button>';
+    actions.appendChild(row);
+    document.getElementById("confirmYes").addEventListener("click", function(){
+      state = defaultState();
+      save();
+      render();
+      row.remove();
+    });
+    document.getElementById("confirmNo").addEventListener("click", function(){ row.remove(); });
+  });
+
+  document.getElementById("syncBox").addEventListener("click", function(ev){
+    var el = ev.target.closest("[data-sync]");
+    if(!el) return;
+    var a = el.getAttribute("data-sync");
+    if(a === "open"){ syncUI.open = true; syncUI.status = "idle"; syncUI.detail = ""; renderSync(); }
+    else if(a === "cancel"){ syncUI.open = false; syncUI.status = "idle"; syncUI.detail = ""; renderSync(); }
+    else if(a === "now"){ syncPull().then(function(){ syncPush(); }); }
+    else if(a === "off"){ syncDisconnect(); }
+  });
+
+  document.getElementById("syncBox").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = ev.target.querySelector("input");
+    if(input && input.value.trim()){
+      syncUI.open = false;
+      syncConnect(input.value);
+    }
+  });
+
+  window.addEventListener("focus", function(){
+    if(syncOn() && Date.now() - syncUI.lastPull > 30000) syncPull();
+  });
+
+  render();
+  renderSync();
+  if(syncOn()) syncPull();
+})();
+</script>
