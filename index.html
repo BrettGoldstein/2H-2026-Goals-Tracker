@@ -333,6 +333,18 @@
     flex-wrap: wrap;
   }
   .foot-note{ font-size: 12px; color: var(--ink-dim); margin: 0; }
+  .foot-note a{ color: var(--accent-ink); }
+  .sync{
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sync-form{ flex: 1 1 100%; }
+  .sync-form input{ flex: 1 1 220px; }
+  .sync-status{ font-weight: 600; }
+  .sync-err{ color: #8a3b2c; }
   .foot-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-ghost{ background: var(--surface); }
   .btn-danger{ color: #8a3b2c; }
@@ -360,7 +372,8 @@
   <main id="sections"></main>
 
   <footer class="foot">
-    <p class="foot-note">Progress is saved in this browser only (localStorage) — export a backup before switching devices or browsers.</p>
+    <div class="sync" id="syncBox"></div>
+    <p class="foot-note" id="footNote">Progress is saved in this browser only (localStorage) — set up sync or export a backup before switching devices.</p>
     <div class="foot-actions" id="footActions">
       <button id="exportBtn" class="btn btn-ghost">Export backup</button>
       <label class="btn btn-ghost file-btn">Import backup<input type="file" id="importInput" accept="application/json" hidden></label>
@@ -479,7 +492,169 @@
   var state = loadState();
 
   function save(){
+    savedAtSet(new Date().toISOString());
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    schedulePush();
+  }
+
+  // ---- cross-device sync via a private GitHub Gist ----
+  var SYNC_FILE = "h2-2026-goals-data.json";
+  var syncCfg = {
+    token: localStorage.getItem("h2-sync-token") || "",
+    gistId: localStorage.getItem("h2-sync-gist") || ""
+  };
+  var syncUI = { status: "idle", detail: "", open: false, pushTimer: null, lastPull: 0 };
+
+  function savedAtGet(){ return localStorage.getItem("h2-sync-savedAt") || ""; }
+  function savedAtSet(v){ localStorage.setItem("h2-sync-savedAt", v); }
+  function syncOn(){ return !!(syncCfg.token && syncCfg.gistId); }
+  function persistCfg(){
+    localStorage.setItem("h2-sync-token", syncCfg.token);
+    localStorage.setItem("h2-sync-gist", syncCfg.gistId);
+  }
+  function payload(){ return JSON.stringify({savedAt: savedAtGet(), state: state}); }
+
+  function ghFetch(method, path, body){
+    return fetch("https://api.github.com" + path, {
+      method: method,
+      headers: {
+        "Authorization": "Bearer " + syncCfg.token,
+        "Accept": "application/vnd.github+json"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error("GitHub error " + r.status);
+      return r.json();
+    });
+  }
+
+  function syncSetStatus(status, detail){
+    syncUI.status = status;
+    syncUI.detail = detail || "";
+    renderSync();
+  }
+
+  function syncConnect(token){
+    syncCfg.token = token.trim();
+    if(!syncCfg.token) return;
+    syncSetStatus("busy", "Connecting…");
+    ghFetch("GET", "/gists?per_page=100").then(function(gists){
+      var found = null;
+      (gists || []).forEach(function(g){ if(g.files && g.files[SYNC_FILE]) found = g; });
+      if(found){
+        syncCfg.gistId = found.id;
+        persistCfg();
+        return syncPull();
+      }
+      var files = {}; files[SYNC_FILE] = {content: payload()};
+      return ghFetch("POST", "/gists", {
+        description: "H2 2026 Scorecard data (auto-synced)",
+        public: false,
+        files: files
+      }).then(function(g){
+        syncCfg.gistId = g.id;
+        persistCfg();
+      });
+    }).then(function(){
+      syncSetStatus("ok", "Synced");
+      syncPush();
+    }).catch(function(){
+      syncCfg.token = ""; syncCfg.gistId = "";
+      persistCfg();
+      syncUI.open = true;
+      syncSetStatus("error", "Couldn't connect — check that the token is valid and has the \"gist\" scope.");
+    });
+  }
+
+  function syncPush(){
+    if(!syncOn()) return;
+    syncSetStatus("busy", "Saving to GitHub…");
+    var files = {}; files[SYNC_FILE] = {content: payload()};
+    ghFetch("PATCH", "/gists/" + syncCfg.gistId, {files: files}).then(function(){
+      syncSetStatus("ok", "Synced");
+    }).catch(function(){
+      syncSetStatus("error", "Couldn't save to GitHub — your changes are safe in this browser and will retry on the next change.");
+    });
+  }
+
+  function schedulePush(){
+    if(!syncOn()) return;
+    clearTimeout(syncUI.pushTimer);
+    syncUI.pushTimer = setTimeout(syncPush, 1200);
+  }
+
+  function syncPull(){
+    if(!syncOn()) return Promise.resolve();
+    syncUI.lastPull = Date.now();
+    return ghFetch("GET", "/gists/" + syncCfg.gistId).then(function(g){
+      var file = g.files && g.files[SYNC_FILE];
+      if(!file || !file.content) return;
+      var remote;
+      try{ remote = JSON.parse(file.content); }catch(e){ return; }
+      if(!remote || !remote.state) return;
+      if(remote.savedAt && remote.savedAt > savedAtGet()){
+        // adopt the newer remote copy, merged through defaults so shape upgrades still apply
+        var base = defaultState();
+        Object.keys(base).forEach(function(bucket){
+          if(remote.state[bucket]){
+            Object.keys(base[bucket]).forEach(function(id){
+              if(remote.state[bucket][id] !== undefined) base[bucket][id] = remote.state[bucket][id];
+            });
+          }
+        });
+        state = base;
+        savedAtSet(remote.savedAt);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      }
+      syncSetStatus("ok", "Synced");
+    }).catch(function(){
+      syncSetStatus("error", "Couldn't reach GitHub — showing this browser's data.");
+    });
+  }
+
+  function syncDisconnect(){
+    clearTimeout(syncUI.pushTimer);
+    syncCfg.token = ""; syncCfg.gistId = "";
+    persistCfg();
+    syncUI.open = false;
+    syncSetStatus("idle", "");
+  }
+
+  function renderSync(){
+    var box = document.getElementById("syncBox");
+    var note = document.getElementById("footNote");
+    if(!box) return;
+    if(/claude/i.test(location.hostname)){
+      box.innerHTML = '<p class="foot-note">Cross-device sync works on your GitHub Pages site — it isn\'t available inside the Claude artifact.</p>';
+      return;
+    }
+    if(!syncOn()){
+      if(syncUI.open){
+        var err = syncUI.status === "error" ? '<p class="foot-note sync-err">' + esc(syncUI.detail) + '</p>' : '';
+        box.innerHTML = err +
+          '<form class="amount-form sync-form" id="syncForm">' +
+          '<input type="password" placeholder="Paste GitHub token" aria-label="GitHub token" required>' +
+          '<button type="submit" class="btn-primary">Connect</button>' +
+          '<button type="button" data-sync="cancel">Cancel</button>' +
+          '</form>' +
+          '<p class="foot-note">Create the token at <a href="https://github.com/settings/tokens/new?scopes=gist&description=Goals+tracker+sync" target="_blank" rel="noopener">github.com/settings/tokens/new</a> — check only the <strong>gist</strong> scope, set expiration to a year out, generate, and paste it here. Once per browser.</p>';
+      } else {
+        var busy = syncUI.status === "busy";
+        box.innerHTML = busy
+          ? '<span class="foot-note sync-status">' + esc(syncUI.detail || "Connecting…") + '</span>'
+          : '<button class="btn btn-ghost" data-sync="open">Set up cross-device sync</button>';
+      }
+      if(note) note.textContent = "Progress is saved in this browser only (localStorage) — set up sync or export a backup before switching devices.";
+    } else {
+      var txt = syncUI.status === "busy" ? (syncUI.detail || "Working…")
+        : syncUI.status === "error" ? syncUI.detail
+        : "Sync on — private GitHub Gist";
+      box.innerHTML = '<span class="foot-note sync-status' + (syncUI.status === "error" ? ' sync-err' : '') + '">' + esc(txt) + '</span>' +
+        '<button class="btn btn-ghost" data-sync="now">Sync now</button>' +
+        '<button class="btn btn-ghost" data-sync="off">Disconnect</button>';
+      if(note) note.textContent = "This browser syncs to a private GitHub Gist — connect the same token in any other browser and progress follows you.";
+    }
   }
 
   function currentStreak(goal){
@@ -955,6 +1130,31 @@
     document.getElementById("confirmNo").addEventListener("click", function(){ row.remove(); });
   });
 
+  document.getElementById("syncBox").addEventListener("click", function(ev){
+    var el = ev.target.closest("[data-sync]");
+    if(!el) return;
+    var a = el.getAttribute("data-sync");
+    if(a === "open"){ syncUI.open = true; syncUI.status = "idle"; syncUI.detail = ""; renderSync(); }
+    else if(a === "cancel"){ syncUI.open = false; syncUI.status = "idle"; syncUI.detail = ""; renderSync(); }
+    else if(a === "now"){ syncPull().then(function(){ syncPush(); }); }
+    else if(a === "off"){ syncDisconnect(); }
+  });
+
+  document.getElementById("syncBox").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = ev.target.querySelector("input");
+    if(input && input.value.trim()){
+      syncUI.open = false;
+      syncConnect(input.value);
+    }
+  });
+
+  window.addEventListener("focus", function(){
+    if(syncOn() && Date.now() - syncUI.lastPull > 30000) syncPull();
+  });
+
   render();
+  renderSync();
+  if(syncOn()) syncPull();
 })();
 </script>
